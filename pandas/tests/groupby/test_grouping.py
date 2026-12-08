@@ -108,6 +108,14 @@ class TestSelection:
         with pytest.raises(ValueError, match="Cannot subset columns with a tuple"):
             df.groupby("A")["C", "D"].mean()
 
+    def test_getitem_length_one_tuple_non_multiindex_warns(self, df):
+        # GH#36302
+        msg = "Passing a tuple to __getitem__ is deprecated"
+        with tm.assert_produces_warning(Pandas4Warning, match=msg):
+            result = df.groupby("A")[("C",)].sum()
+        expected = df.groupby("A")[["C"]].sum()
+        tm.assert_frame_equal(result, expected)
+
     def test_getitem_multiindex_partial_tuple_key(self):
         # GH#13914
         mi = pd.MultiIndex.from_tuples([("A", 1), ("A", 2), ("k", "")])
